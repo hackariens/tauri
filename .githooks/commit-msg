@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+msg_file="$1"
+first_line="$(grep -v '^#' "$msg_file" | sed '/^[[:space:]]*$/d' | head -n 1)"
+
+# Allow merge/revert commits untouched
+if [[ "$first_line" =~ ^Merge ]] || [[ "$first_line" =~ ^Revert ]]; then
+  exit 0
+fi
+
+# Conventional Commits: type(scope)?: description
+if ! [[ "$first_line" =~ ^(feat|fix|chore|docs|style|refactor|perf|test|build|ci)(\(.+\))?!?:\ .+ ]]; then
+  echo "❌ Message de commit non conforme (Conventional Commits)." >&2
+  echo "   Format attendu: type(scope): description" >&2
+  echo "   Types: feat, fix, chore, docs, style, refactor, perf, test, build, ci" >&2
+  exit 1
+fi

@@ -60,3 +60,16 @@ tasks:
     desc: "Crée une nouvelle application Tauri dans le dossier apps/"
     cmds: 
     - npm create tauri-app@latest apps -- --yes
+
+  hooks:install:
+    desc: "Installe les git hooks (.githooks) via core.hooksPath"
+    cmds:
+    - git config core.hooksPath .githooks
+    - chmod +x .githooks/pre-commit .githooks/commit-msg
+    - echo "✅ Git hooks installés (.githooks)"
+
+  hooks:uninstall:
+    desc: "Désinstalle les git hooks (revient aux hooks par défaut)"
+    cmds:
+    - git config --unset core.hooksPath || true
+    - echo "✅ Git hooks désinstallés"
