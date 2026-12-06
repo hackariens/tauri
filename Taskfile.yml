@@ -14,11 +14,20 @@ includes:
 
 vars:
   # Variables avec valeurs par défaut depuis .env ou valeurs de fallback
-  PROJECT_NAME: '{{.PROJECT_NAME | default "tauri"}}'
   ENVIRONMENT: '{{.ENVIRONMENT | default "development"}}'
   STACK_NAME: '{{.STACK | default "tauri"}}'
 
 tasks:
+  create:apps:
+    desc: "Crée une nouvelle application Tauri dans le dossier apps/"
+    cmds: 
+    - |
+      if [ ! -d apps ]; then
+        npm create tauri-app@latest apps -- --yes
+      else
+        echo "ℹ️ Le dossier apps existe déjà, création ignorée."
+      fi
+
   default:
     desc: "Affiche l'aide et les tâches disponibles"
     silent: true
@@ -29,42 +38,12 @@ tasks:
     - task --list
     - echo ""
 
-  lint:all:
-    desc: "Exécute tous les linters disponibles"
-    cmds:
-    - task: lint:yml
-      vars:
-        IGNORE_DIR: "taskfiles,apps"
-    - task: lint:md
-      vars:
-        IGNORE_DIR: "taskfiles,apps"
-    - task: lint:action
-
-  info:
-    desc: "Affiche les informations du projet avec les variables d'environnement"
-    silent: true
-    cmds:
-    - |
-      export PROJECT_VERSION=$(jq -r .version package.json)
-      echo "🛠️  {{.PROJECT_NAME}} v$PROJECT_VERSION - Collection de Taskfiles"
-      echo "Environnement: {{.ENVIRONMENT}}"
-
   help:
     desc: "Affiche l'aide détaillée"
     aliases: [ h ]
     silent: true
     cmds:
     - task: default
-
-  create:apps:
-    desc: "Crée une nouvelle application Tauri dans le dossier apps/"
-    cmds: 
-    - |
-      if [ ! -d apps ]; then
-        npm create tauri-app@latest apps -- --yes
-      else
-        echo "ℹ️ Le dossier apps existe déjà, création ignorée."
-      fi
 
   hooks:install:
     desc: "Installe les git hooks (.githooks) via core.hooksPath"
@@ -78,3 +57,23 @@ tasks:
     cmds:
     - git config --unset core.hooksPath || true
     - echo "✅ Git hooks désinstallés"
+
+  info:
+    desc: "Affiche les informations du projet avec les variables d'environnement"
+    silent: true
+    cmds:
+    - |
+      export PROJECT_VERSION=$(jq -r .version package.json)
+      echo "🛠️  {{.STACK_NAME}} v$PROJECT_VERSION - Collection de Taskfiles"
+      echo "Environnement: {{.ENVIRONMENT}}"
+
+  lint:all:
+    desc: "Exécute tous les linters disponibles"
+    cmds:
+    - task: lint:yml
+      vars:
+        IGNORE_DIR: "taskfiles,apps"
+    - task: lint:md
+      vars:
+        IGNORE_DIR: "taskfiles,apps"
+    - task: lint:action
