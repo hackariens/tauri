@@ -59,7 +59,12 @@ tasks:
   create:apps:
     desc: "Crée une nouvelle application Tauri dans le dossier apps/"
     cmds: 
-    - npm create tauri-app@latest apps -- --yes
+    - |
+      if [ ! -d apps ]; then
+        npm create tauri-app@latest apps -- --yes
+      else
+        echo "ℹ️ Le dossier apps existe déjà, création ignorée."
+      fi
 
   hooks:install:
     desc: "Installe les git hooks (.githooks) via core.hooksPath"
